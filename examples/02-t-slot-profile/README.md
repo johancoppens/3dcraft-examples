@@ -16,12 +16,15 @@ exactly against closed forms worked out by hand.
   no degrees of freedom left. `sketch.pattern` with `chain` and `angle` turns this run round the axis into
   a ring of four runs whose joints are shared, so the outline closes. The core bore is a `sketch.circle`,
   and the corner chambers are one `sketch.circle` repeated four times by `sketch.pattern`.
+- **Die corners in the section.** `sketch.fillet` rounds the eight corners of the slot cavity in the drawn
+  run, the lip tips included, by `die_corner_radius`, as the extrusion die rounds them; the pattern repeats
+  the rounds with the run, 32 in all. The lines keep their ids, so the faces later steps name keep their
+  names.
 - **One extrusion to length.** `feature.extrude` of the cross section by the *Length* parameter.
-- **Die corners.** One `feature.fillet` rounds the 32 inner corners of the slot cavities along the whole
-  length, as the extrusion die does; the edges are named from the pattern's instances (`F2:side(e13[2])`).
 - **Tapped ends.** `feature.thread` puts a cosmetic M8 internal thread into the core bore from each end;
   the size is found from the bore, which is M8's tap drill. `feature.chamfer` countersinks both entries at
-  90° to the thread's major diameter.
+  90° to the thread's major diameter. Both name the profile's end faces bare (`F2:startCap()`,
+  `F2:endCap()`), a name that does not change with the curves of the outline.
 - **Section properties as outputs.** `variable.measure` with `sectionArea` and `sectionInertia` cuts the
   profile half way along its length and reports the area and the second moment of area. `variable.output`
   turns the area into the mass per metre with the alloy's density, shown in kg/m.
@@ -130,18 +133,15 @@ in the README.
 
 ## Difficulty
 
-**4 / 10** (the reviewer): one closed sketch held by formulas and repeated by a symmetric pattern, one extrusion,
-a 32-edge fillet named by pattern instance, and closed forms for the area and the second moment that include
-the 135° fillet spandrels.
+**4 / 10** (the reviewer): one closed sketch held by formulas, its die corners rounded in the section and
+repeated by a symmetric pattern, one extrusion, and closed forms for the area and the second moment that
+include the 135° fillet spandrels.
 
 ## Platform notes
 
 - **Wall thickness.** `measure.thickness` finds the 1.3 mm wall of the corner chambers exactly, but proves
   only 0 mm of it, so an assertion on the thinnest wall stays not proven. The model checks the wall that matters for the thread with a face distance
   instead ([F-020](../../3DCRAFT-FEEDBACK.md#f-020)).
-- **Corner rounds.** A sketch has no corner round that follows the variables, so the die corners are
-  rounded by a `feature.fillet` of the extruded edges, not in the cross section
-  ([F-023](../../3DCRAFT-FEEDBACK.md#f-023)).
 - **The body's name.** A body takes the name of the last feature that made it, here the countersinks
   (`Countersunk thread entries`), and there is no command that names a body; a step named after the part
   would have to be an extra feature.

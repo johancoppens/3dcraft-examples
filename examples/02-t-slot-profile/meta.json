@@ -8,7 +8,7 @@
   "tier": "simple",
   "difficulty": {
     "score": 4,
-    "rationale": "One formula-held sketch repeated by symmetry, a 32-edge fillet named by pattern instance, closed-form area and second moment including the fillet spandrels."
+    "rationale": "One formula-held sketch with its die corners rounded in the section, repeated by symmetry; closed-form area and second moment including the fillet spandrels."
   },
   "standards": [
     "EN 573-3",
@@ -55,21 +55,25 @@
     "model": "Claude Sonnet 5.5, medium effort, through craft3d-cli",
     "result": "Passed: document.check ok (also deep), its own 5 assertions pass; section area 333.3533 mm2 and Ix 28 674.86 mm4, equal to this example's to about 13 digits, mass 0.900 kg/m; closed forms derived by itself; about 107 CLI calls. It missed that sketch.constrain has a symmetric constraint and held the mirrored points by expressions."
   },
+  "renewed": {
+    "version": "0.4.0",
+    "note": "die corners rounded in the cross section"
+  },
   "stats": {
     "steps": 50,
     "variables": 27,
     "parameters": 2,
-    "features": 6,
+    "features": 5,
     "assertions": 4,
     "warnings": 0,
-    "build_s": 0.13,
-    "load_s": 0.13,
-    "load_cpu_s": 0.19,
-    "file_bytes": 68996
+    "build_s": 0.06,
+    "load_s": 0.06,
+    "load_cpu_s": 0.15,
+    "file_bytes": 78444
   },
   "craft3d": {
-    "commit": "c7cab24f8953",
-    "version": "0.2.0",
-    "format_version": 77
+    "commit": "0ed70d67cdee",
+    "version": "0.3.1",
+    "format_version": 79
   }
 }
