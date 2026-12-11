@@ -17,9 +17,9 @@ heights of the steps and the labels; the stand proves its walls, its overhangs a
   into the block. All nine sockets are cut from one sketch on the floor plane (`feature.extrude` with
   `throughAll` and `cut`), so each socket ends at the floor and its depth is its key's share of the long
   arm, whatever *Insertion* is set to.
-- **Hexagons from formulas.** Each socket is a `sketch.polyline` hexagon whose corners are
-  `(hex_keys[k].across_flats + 2 * clearance) / sqrt(3)` from its centre, so the clearance follows the
-  *Clearance* parameter.
+- **Hexagons from the table.** Each socket is one `sketch.polygon`: six sides about the socket's centre,
+  `hex_keys[k].across_flats + 2 * clearance` across the flats, so the clearance follows the *Clearance*
+  parameter, with its first corner at 90° (`angle`), which puts a corner to the front.
 - **Text from formulas.** `sketch.text` writes `{hex_keys[k].across_flats}`, so the labels read the table.
   Each label sits on its own step (`sketch.create` on a plane at the step's height) and is extruded
   `label_relief` high; the nine are joined into one body, `Size labels`.
@@ -105,7 +105,7 @@ random points.
 
 ## Files
 
-- `hex-key-stand.3dcraft`: the model (opens in 0.41 s). It carries the font of its labels, Noto Sans Regular,
+- `hex-key-stand.3dcraft`: the model (opens in 0.4 s). It carries the font of its labels, Noto Sans Regular,
   under the SIL Open Font License 1.1: [`NotoSans-OFL.txt`](NotoSans-OFL.txt).
 - `build.json`: the 75 steps that build it.
 - `exports/hex-key-stand.3mf`: the stand and its labels, in their colours and in the print orientation.

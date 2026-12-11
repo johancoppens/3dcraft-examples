@@ -54,6 +54,10 @@
     "model": "Claude Sonnet 5.5, medium effort, through craft3d-cli",
     "result": "Passed: document.check ok, its own 5 assertions pass; stand volume 126 544.836 mm3 and section 4344.4085 mm2, equal to this example's; mass 156.99 g; about 100 commands in 14 CLI calls. Its wall check was first not proven over the chamfered and filleted edges (F-020) and passed when restricted to the socket faces."
   },
+  "renewed": {
+    "version": "0.4.0",
+    "note": "sockets drawn as regular hexagons"
+  },
   "stats": {
     "steps": 75,
     "variables": 14,
@@ -61,14 +65,14 @@
     "features": 34,
     "assertions": 5,
     "warnings": 1,
-    "build_s": 0.43,
-    "load_s": 0.42,
-    "load_cpu_s": 0.66,
-    "file_bytes": 471362
+    "build_s": 0.4,
+    "load_s": 0.4,
+    "load_cpu_s": 0.79,
+    "file_bytes": 489527
   },
   "craft3d": {
-    "commit": "c7cab24f8953",
-    "version": "0.2.0",
-    "format_version": 77
+    "commit": "0ed70d67cdee",
+    "version": "0.3.1",
+    "format_version": 79
   }
 }
