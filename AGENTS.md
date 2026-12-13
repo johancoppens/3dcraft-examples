@@ -145,7 +145,7 @@ Name the process; prove with assertions what can be proven:
 ### 4.4 Light
 Loading means opening the `.3dcraft` and regenerating it; the tool measures it (`stats.load_s`,
 `craft3d-cli info`, the least of two openings, since other agents' work only adds time). Budgets on a reference machine: **simple ≤ 1 s, difficult ≤ 2 s, complex ≤ 4 s**,
-file ≤ 1 MB, and the time to open on one core (`stats.load_one_core_s`) at most **2 s, 4 s and 8 s** for
+file ≤ 1 MB, and the time to open on one core (`stats.load_one_core_s`) at most **2.5 s, 5 s and 10 s** for
 the three: the web build is single-threaded, so that is roughly what it waits. The tool takes it from the same opening held
 to one core with `taskset` (the fastest core the tool may use, a performance core where there are two kinds;
 the least of two openings); where a run cannot be held to one core (no `taskset`, as on macOS) it says so

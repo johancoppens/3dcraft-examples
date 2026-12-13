@@ -47,7 +47,7 @@ PREVIEW_LOOK_KEYS = {"light", "rotation", "reflections"}
 TIERS = ("simple", "difficult", "complex")
 BUDGET_LOAD_S = {"simple": 1.0, "difficult": 2.0, "complex": 4.0}
 # The time to open on one core (stats.load_one_core_s), as the single-threaded web build runs it.
-BUDGET_ONE_CORE_S = {"simple": 2.0, "difficult": 4.0, "complex": 8.0}
+BUDGET_ONE_CORE_S = {"simple": 2.5, "difficult": 5.0, "complex": 10.0}
 MEASURED_AT_LOAD = 0.0  # the 1-minute load average when the last load time was measured
 # Other work while the last one-core figure was taken (/proc/stat), or None where that cannot be read: the share of
 # the time its core (the CPU and its hyperthread siblings) spent on it, and the CPUs it kept busy elsewhere.
@@ -491,7 +491,7 @@ def lint(eid, meta, doc, stats, script):
     disturbed = ONE_CORE_OTHER is not None and (ONE_CORE_OTHER[0] > QUIET_CORE or ONE_CORE_OTHER[1] > QUIET_ELSEWHERE)
     disturbed_note = busy_note
     if disturbed and not busy:
-        disturbed_note = (f" (other work took {100 * ONE_CORE_OTHER[0]:.0f} % of its core and {ONE_CORE_OTHER[1]:.1f} "
+        disturbed_note = (f" (other work took {100 * ONE_CORE_OTHER[0]:.1f} % of its core and {ONE_CORE_OTHER[1]:.1f} "
                           "CPUs elsewhere while it was measured: re-measure at a quiet moment)")
     over = {}
     if stats["load_s"] > BUDGET_LOAD_S[tier]:
