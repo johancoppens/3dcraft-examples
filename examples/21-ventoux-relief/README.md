@@ -206,9 +206,9 @@ Licence Ouverte / Open Licence 2.0, extracted 2026-11-07.
   threads spend about 1.6 % more than on one (7.75 s against 7.63 s). The summed CPU seconds depend on
   which cores run the threads: 14.25 s on the two performance cores with their hyperthreads, whose seconds
   are counted beside their core's, 13.00 s on eight of the efficient cores, which are slower, and 12.97 s on
-  all 14 threads (each the median of three openings held to those cores). `meta.json` carries a budget exception with these figures, to be removed when the quiet
-  `stats.load_cpu_s` on the reference machine is at most 12 s, or the budget rule of `AGENTS.md` §4.4
-  changes.
+  all 14 threads (each the median of three openings held to those cores). `meta.json` carries a budget
+  exception with these figures, to be removed when the quiet `stats.load_cpu_s` on the reference machine is
+  at most 12 s, or the budget rule of `AGENTS.md` §4.4 changes.
 - **The road between the pins.** A band along the road, intersected with the terrain, costs 4.8 s and
   56 s of CPU at load; projecting its outline onto the terrain (`feature.surface.trim`) is cheap but is
   refused at some exaggerations, and `feature.plate` refuses the projected patch. The road is marked by
