@@ -81,9 +81,9 @@
     "features": 38,
     "assertions": 13,
     "warnings": 0,
-    "build_s": 2.69,
+    "build_s": 2.68,
     "load_s": 2.68,
-    "load_cpu_s": 7.39,
+    "load_cpu_s": 7.42,
     "file_bytes": 137274
   },
   "craft3d": {

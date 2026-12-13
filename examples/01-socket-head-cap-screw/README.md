@@ -132,9 +132,9 @@ hexagon; the modelled thread stays within the kernel's limits.
 ## Platform notes
 
 - **Load time.** The modelled thread is what makes this screw look real, and it costs: the model opens in
-  4.8 s at M8 × 30 on an idle machine and in 9.0 s on one core (as on the web), and the longest screws
-  threaded to the head (M8 × 35, M3 × 20) take 7 to 8 s with other work running; with a cosmetic thread
-  it opens in 0.04 s but draws a smooth shank ([F-004](../../3DCRAFT-FEEDBACK.md#f-004)).
+  5.5 s at M8 × 30 on an idle machine and in 14.5 s on one core (as on the web), and the longest screws
+  threaded to the head take 6.4 s (M8 × 35) and 5.7 s (M3 × 20); with a cosmetic thread it opens in
+  0.1 s but draws a smooth shank ([F-004](../../3DCRAFT-FEEDBACK.md#f-004)).
 - **Tip chamfer.** A thread on a tip chamfered 0.75 P deep is refused for M3 to M6; the ISO 4753 chamfer
   used here is not ([F-006](../../3DCRAFT-FEEDBACK.md#f-006)).
 - **Preview.** The preview is drawn with `reflections: false`: the screen-space reflections smear a patch

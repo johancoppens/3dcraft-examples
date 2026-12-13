@@ -204,7 +204,7 @@ craft3d-cli run --new '{"units":"mm"}' --script examples/19-rc-yacht-hull/build.
 ```
 
 The model is built at a tolerance of 0.02 mm (`document.setTolerance`), fine for a 1 m hull and its moulds and
-lighter to load than the default. It opens in 2.8 s (6.1 s of CPU) and the file is 137 KB.
+lighter to load than the default. It opens in 2.7 s (7.4 s of CPU) and the file is 137 KB.
 
 The tool needs the 3DCraft build this repository is pinned to: see [Rebuild and check](../../README.md#rebuild-and-check)
 in the README.
@@ -230,8 +230,8 @@ in the README.
   2, a flat nose rounded 3 mm by a fillet; that fillet made `levelFor` and `measure.floating` two to three times
   slower, so the envelope that floats kept the flat nose
   ([F-129](../../3DCRAFT-FEEDBACK.md#f-129)). With `feature.tip` the nose is one rounded point, the envelope
-  floats with it, and the model opens faster than the published one did on the same 3DCraft (2.8 s against
-  3.1 s, 6.1 s of CPU against 6.8 s).
+  floats with it, and the model opened faster than the published one did on the same 3DCraft (0.2.0: 2.8 s
+  against 3.1 s, 6.1 s of CPU against 6.8 s).
 - **The nose's smoothness is shown, not checked.** `measure.continuity` proves the tip's faces tangent to the
   hull's deck and sides where they join (G1), but refuses the edges the tip carries on to its point, the
   sheer's continuation that fades out there ("the edge does not run along a parameter line of either face"),
