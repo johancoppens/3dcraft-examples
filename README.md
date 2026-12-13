@@ -98,8 +98,8 @@ tools/examples.py build socket-head-cap-screw          # build.json -> .3dcraft 
 `check` changes nothing in the repository. `build` rewrites the example's `.3dcraft`, its exports, and the `stats`
 (timings measured on your machine) and `craft3d` (the build that wrote them) fields of its `meta.json`; `git diff`
 shows what changed. Give `check` an id: without one it rebuilds and checks all 26 examples, one after the other, which
-took 17 minutes on a 14-thread laptop at 0.4.0 and takes longer on a smaller machine. Where
-`systemd-run` exists, every run is capped in memory.
+took 17 minutes at 0.4.0 on the reference machine of `AGENTS.md` (14 threads) and takes longer on a smaller
+machine. Where `systemd-run` exists, every run is capped in memory.
 
 ## Problems and feedback
 
