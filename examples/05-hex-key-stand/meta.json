@@ -56,7 +56,7 @@
   },
   "renewed": {
     "version": "0.4.0",
-    "note": "sockets drawn as regular hexagons"
+    "note": "each socket drawn in one step, same part"
   },
   "stats": {
     "steps": 75,

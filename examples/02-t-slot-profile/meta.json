@@ -57,7 +57,7 @@
   },
   "renewed": {
     "version": "0.4.0",
-    "note": "die corners rounded in the cross section"
+    "note": "die corners rounded in the sketch itself, same part"
   },
   "stats": {
     "steps": 50,
