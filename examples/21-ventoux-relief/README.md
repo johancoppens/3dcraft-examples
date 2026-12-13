@@ -199,7 +199,7 @@ Licence Ouverte / Open Licence 2.0, extracted 2026-11-07.
 
 - **Load time.** On the reference machine (14 threads: two performance cores with hyperthreads and ten
   efficient cores) the relief opens in 2.75 s, within the 4 s a complex example may take, and on one core,
-  as the web build runs, in 7.7 s, within the gallery's budget for one core; its threads together spend
+  as the web build runs, in 7.63 s, within the gallery's budget for one core; its threads together spend
   12.5 to 13.1 s of CPU on it. 3DCraft 0.2.0 and 0.3.1, opening the same model side by side on the
   reference machine, spend as much (12.7 to 13.2 s), so this is not a cost the model or 3DCraft gained
   since this page gave 9.52 s (2026-11-19), a figure 0.2.0 no longer reproduces. On two full cores the
