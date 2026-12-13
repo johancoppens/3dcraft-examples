@@ -35,6 +35,14 @@ F-129's workaround is gone (the RC yacht's nose is a `feature.tip` inside the en
 reproducer still fails, though the relief's new terrain sheet builds a 250 m contour interval at its defaults.
 F-178 to F-181 are new.
 
+**Status (2026-12-13):** the pin moves to 3DCraft `92897844`, the release 0.4.0 (file format 79). Two examples
+are rebuilt to use its features: F-023 is answered by `sketch.fillet` for a corner of two lines (the T-slot
+profile rounds its die corners in the cross section), and the hex-key stand draws its sockets with
+`sketch.polygon`. Every reproducer the example pages name, and F-182's, was run once on 0.4.0 and once on 0.2.0:
+F-147, F-149, F-165 and F-182 are fixed, F-066 is partly fixed (a round between half and the whole of a rod's
+radius is built, the whole is not), F-024 was fixed by 0.3.1, and F-008 and F-095 are still refused, in other
+words; every other reproducer answers as on 0.2.0, but for the tolerance's new `loosest` and a few last digits.
+
 | Id | Kind | Title | Found in | Impact |
 |---|---|---|---|---|
 | [F-001](#f-001) | Performance | The guide's fuel tank takes 55 s to open, the chassis 9 s | calibrating the load budget | start screen |
@@ -59,8 +67,8 @@ F-178 to F-181 are new.
 | [F-020](#f-020) | Bug | `measure.thickness` finds a wall but proves far less (0.235 of 1.7 mm; 0 of 7 mm on a bowl), slowly | t-slot-profile, turned-bowl | wall check not asserted |
 | [F-021](#f-021) | Agent friction | **Fixed in 150f0015:** `variable.set` takes `332 mm^2` as (332 mm)² silently; `assert.add` refuses it | t-slot-profile | none |
 | [F-022](#f-022) | Agent friction | Assertion bounds cannot be written in an output's unit (`0.8 kg/m`) | t-slot-profile | output not asserted |
-| [F-023](#f-023) | Missing capability | No sketch corner round (fillet) that follows the variables | t-slot-profile | sharp cavity corners |
-| [F-024](#f-024) | Bug | `volumeBelow` at a plane that holds pocket floors is refused | wall-clock | plane moved |
+| [F-023](#f-023) | Missing capability | No sketch corner round (fillet) that follows the variables | t-slot-profile | cavity corners rounded on the solid, not in the section |
+| [F-024](#f-024) | Bug | **Fixed by 0.3.1:** `volumeBelow` at a plane that holds pocket floors is refused | wall-clock | plane moved |
 | [F-025](#f-025) | Missing capability | `face.appearance` takes only literal face names, not a query or a named set | wall-clock | stencil intersect |
 | [F-026](#f-026) | Bug | Contact shadows of a thin part a few mm above a face draw hard, stepped bands | wall-clock | cosmetic |
 | [F-027](#f-027) | Missing capability | A pattern cannot repeat a text with a value that changes per instance | wall-clock | 24 numeral steps |
@@ -102,7 +110,7 @@ F-178 to F-181 are new.
 | [F-063](#f-063) | Agent friction | A fold's DXF names its layers `boundary` and `valley`; die makers and plotters expect CUT and CREASE | mailer-box (review) | none |
 | [F-064](#f-064) | Bug | A loft through closed splines gives two side faces the same name | headphone-stand | none |
 | [F-065](#f-065) | Bug | A fillet at the foot of a lofted column on a plane is refused from 12 to 14 mm | headphone-stand | 10 mm root fillet |
-| [F-066](#f-066) | Bug | Rounding a rod's end to a full ball is refused, and the error points at the refused radius | headphone-stand | ball as its own body |
+| [F-066](#f-066) | Bug | **Partly fixed in 0.4.0:** Rounding a rod's end to a full ball is refused, and the error points at the refused radius | headphone-stand | ball as its own body |
 | [F-067](#f-067) | Bug (proof weakness) | **Fixed for assertions in 150f0015:** A draft assertion passes on sampled faces (`proven: false`) without a warning, and reports radians | headphone-stand | none |
 | [F-068](#f-068) | Missing capability | No assertion that a body is in one piece (`shells` counts voids too) | headphone-stand | count of cut faces |
 | [F-069](#f-069) | Bug | `feature.developable` refuses a straight side facing one point of a curve (the square-to-round) | square-to-round-transition | corners and fills sewn |
@@ -183,9 +191,9 @@ F-178 to F-181 are new.
 | [F-144](#f-144) | Missing capability (cosmetic) | Procedural marble draws smooth closed vein loops, granite blotches; no fine speckle | ventoux-relief (review) | marble dropped |
 | [F-145](#f-145) | Performance | `document.inspect` of the relief's laser product takes 10 s (45 s CPU) against 4.4 s for the same regeneration by `param.set` | ventoux-relief (review) | slow inspection |
 | [F-146](#f-146) | Agent friction (minor) | **Partly fixed in 150f0015:** `assert.edit` resets the fields left out; a draft assertion's `direction` takes no expression | moka-pot (prompt test) | assertions rewritten whole |
-| [F-147](#f-147) | Bug | A 2 mm round on the rim of a disc of radius 92 mm or more is refused at tolerance 0.001 mm | welded-truss | cap plates revolved with their rounds |
+| [F-147](#f-147) | Bug | **Fixed in 0.4.0:** A 2 mm round on the rim of a disc of radius 92 mm or more is refused at tolerance 0.001 mm | welded-truss | cap plates revolved with their rounds |
 | [F-148](#f-148) | Performance (file size) | A chamfer round a tube-to-tube saddle exports as 20 147 STEP entities (2.0 MB); 12 pattern copies cost 18 s of CPU | welded-truss | STEP of the members without welds |
-| [F-149](#f-149) | Bug | A weld bead made against a coped tube cannot be joined to it or checked against it ("at the edge of tolerance") | welded-truss (builder, prompt test) | welds as bodies of their own; one overlap check refused |
+| [F-149](#f-149) | Bug | **Fixed in 0.4.0:** A weld bead made against a coped tube cannot be joined to it or checked against it ("at the edge of tolerance") | welded-truss (builder, prompt test) | welds as bodies of their own; one overlap check refused |
 | [F-150](#f-150) | Missing capability | A flat pattern from `feature.unfold` cannot be aligned with an axis; it lies along its first edge | welded-truss (review) | coping template exported at 44 degrees |
 | [F-151](#f-151) | Agent friction (minor) | **Fixed in 150f0015:** `param.set` returns `assertions` as a summary object, `assert.list` as a list under the same key | welded-truss (review) | none |
 | [F-152](#f-152) | Performance | A boolean on a body whose rail is rounded by a chained fillet costs 2 to 12 s, even when it cuts nothing | skateboard-deck | five ply bodies instead of seven (13.8 s to open) |
@@ -201,7 +209,7 @@ F-178 to F-181 are new.
 | [F-162](#f-162) | Missing capability | `cut.export`'s layout knows only a row length: no sheet height, margin, grain or flute direction, part order | flat-pack-bookcase (review, prompt test), layered-cardboard-rhino (review) | nesting proven by hand formulas |
 | [F-163](#f-163) | Bug (rendering) | On a plain background the ground draws streaks lighter than the background under a foot in close-ups | flat-pack-bookcase (review) | none in the preview |
 | [F-164](#f-164) | Missing capability (minor) | A contact along a line is reported as an edge of area 0; no measure gives a contact's length | flat-pack-bookcase (review) | wedge bearing asserted by a face's area |
-| [F-165](#f-165) | Bug | A round along the rim of a box with rounded corners is refused once its radius reaches half the corners' radius | snap-fit-enclosure | edge round kept under half the plan corner |
+| [F-165](#f-165) | Bug | **Fixed in 0.4.0:** A round along the rim of a box with rounded corners is refused once its radius reaches half the corners' radius | snap-fit-enclosure | edge round kept under half the plan corner |
 | [F-166](#f-166) | Missing capability | No undercut check along a pull direction: a region shadowed by other material passes every draft check | snap-fit-enclosure (review) | hidden columns and overlap assertions stand in for it (about 27 steps) |
 | [F-167](#f-167) | Missing capability (minor) | No polycarbonate or clear-plastic material preset | snap-fit-enclosure (review) | lid is the ABS preset with transmission and a material of its own |
 | [F-168](#f-168) | Agent friction (minor) | **Fixed in 150f0015:** `view.render` with an orthographic camera reports `projection: perspective` and `view: iso` in its result | snap-fit-enclosure (review) | none |
@@ -218,7 +226,7 @@ F-178 to F-181 are new.
 | [F-179](#f-179) | Agent friction | `between` and `angleBetween` take a face by its name, not a `where` query, and keep it by feature ids; `measure.between` refuses the feature-name form the assertion accepts | fpv-drone-frame, v-block-pair, hydraulic-cylinder (rebuild 0.2.0) | faces named; the checks break if a feature is put in before them |
 | [F-180](#f-180) | Agent friction | `feature.tip` refuses a length as too long without naming the longest that fits | ship-propeller (probe, rebuild 0.2.0) | tip not taken |
 | [F-181](#f-181) | Missing capability | `measure.continuity` refuses the edges a tip carries on to its point | rc-yacht-hull (review, rebuild 0.2.0) | nose's smoothness shown, not asserted |
-| [F-182](#f-182) | Bug | A 1 mm fillet on the top rim of a plain cylinder (R 30, height 8) is refused at a document tolerance of 0.02 and 0.002 mm, built at 1e-6 mm | rc-yacht-hull (prompt test, 0.2.0) | none in the example |
+| [F-182](#f-182) | Bug | **Fixed in 0.4.0:** A 1 mm fillet on the top rim of a plain cylinder (R 30, height 8) is refused at a document tolerance of 0.02 and 0.002 mm, built at 1e-6 mm | rc-yacht-hull (prompt test, 0.2.0) | none in the example |
 | [F-183](#f-183) | Agent friction | A failing `variable.set` in a script writes no error line on stdout, stops the run and writes no `--out` file, while it says the variable is set all the same | rc-yacht-hull (prompt test, 0.2.0) | none |
 | [F-184](#f-184) | Bug (suspected) | A circle drawn as two arcs on a trimmed face is refused: "a curve used twice in the loops" | rc-yacht-hull (prompt test, 0.2.0) | none in the example |
 | [F-185](#f-185) | Bug | A prop intersected with its own swept cylinder is refused: "the surfaces are tangent or nearly coincident over too large an area to intersect" | fpv-drone-frame (prompt test, 0.2.0) | none in the example (it checks the props by cuts) |
@@ -312,6 +320,11 @@ A smaller case from the ship propeller (8 steps, 0.1 s): a rolling-ball fillet b
 and a Ø 100 cylinder builds at 3 mm and is refused at 5 mm, once the radius exceeds the fin's edge curvature,
 although the ball rolls on the fin's convex side:
 [`findings/F-008-fillet-at-blade-roots/fin-on-cylinder.json`](findings/F-008-fillet-at-blade-roots/fin-on-cylinder.json).
+
+**Status:** still refused in 3DCraft 0.4.0, in other words: the reproducer's blunt roots at 1 mm are refused as
+the thinner ones are, "the rolling ball along this edge could not be followed: the radius does not fit
+between the faces somewhere along it, or a face turns too sharply under it", where 0.2.0 said "could not be
+approximated within the tolerance"; the small case on a cylinder is refused as before (2026-12-13).
 
 ## F-009
 
@@ -457,8 +470,13 @@ Reproducer: [`findings/F-022-output-unit-in-assertion/repro.json`](findings/F-02
 
 **Missing capability.** A sketch has no corner round (fillet) between two of its lines that follows the
 variables: every rounded corner of a profile needs its tangent points worked out by hand in `sketch.path`.
-The T-slot profile leaves its cavity corners sharp because of it. **Should:** a sketch fillet (a radius at a
-vertex, driven by an expression), as every sketcher has.
+Because of it the T-slot profile rounded its cavity corners with a `feature.fillet` of the extruded edges, not
+in the cross section, until 0.4.0. **Should:** a sketch fillet (a radius at a vertex, driven by an
+expression), as every sketcher has.
+
+**Status: answered** in 3DCraft 0.4.0 by `sketch.fillet`, for a corner of two lines: the T-slot profile rounds
+its eight die corners in the cross section with it (2026-12-13). A corner where a line meets an arc is still
+refused, so the drone frame's arm keeps its tangent points worked out by hand.
 
 ## F-024
 
@@ -466,6 +484,9 @@ vertex, driven by an expression), as every sketcher has.
 face in the plane whose loops enclose no area"); a plane 0.6 mm lower works. Reproducer:
 [`findings/F-024-volume-below-at-pocket-floor/repro.json`](findings/F-024-volume-below-at-pocket-floor/repro.json).
 **Workaround in the example:** the plane halfway up the dial's round-over.
+
+**Status: fixed** by 3DCraft 0.3.1: 0.2.0 refuses the reproducer, 0.3.1 and 0.4.0 measure 14000 mm³ below the
+pocket floor, the plate's 50 × 50 × 5.6 mm (2026-12-13).
 
 ## F-025
 
@@ -807,6 +828,10 @@ followed"), though the column is far wider than that and the base flat. Reproduc
 **Bug.** Rounding the end of a rod to a full ball is refused: with the radius equal to the rod's it is "too
 large"; with a radius between half and the full radius the refusal says that exactly the rod's radius gives
 a ball piece. Reproducers: [`findings/F-066-rod-end-round/`](findings/F-066-rod-end-round/).
+
+**Status: partly fixed** in 3DCraft 0.4.0: a radius between half and the whole is built (`repro-between.json`,
+0.6 of the radius, refused by 0.2.0 and 0.3.1); the rod's own radius is still refused, now as too large with
+the largest found to fit just below 4.98736 mm on a 5 mm rod (2026-12-13).
 
 ## F-067
 
@@ -1475,6 +1500,8 @@ direction that follows a parameter (a handle's lean) cannot be written.
 
 **Bug.** At `document.setTolerance` 0.001 mm, `feature.fillet` of 2 mm on the rim of a `feature.cylinder` of radius 92 mm or more (8 mm thick) is refused; it builds at radius 91 mm, with a 3 mm round, or at tolerance 5e-4 mm. The welded truss's prompt tester met it at radius 93 and 100 mm and heights 8, 20 and 40 mm: "the boolean that cuts this fillet refused it: boolean does not support this: a piece of a face lies within tolerance of a face it is not coincident with ... smaller radii tried fail the same way". A round on a plain disc should not depend on its diameter. **Workaround in the example:** the cap plates are revolved from a profile with the 2 mm arcs drawn in. Reproducer: [`findings/F-147-disc-rim-round/repro.json`](findings/F-147-disc-rim-round/repro.json)
 
+**Status: fixed** in 3DCraft 0.4.0: the reproducer builds and its `document.check` finds no problem (2026-12-13).
+
 ## F-148
 
 **Performance.** A `feature.chamfer` along the saddle where a 60.3 mm tube meets a 114.3 mm tube (the weld bead's shape) exports to STEP as 20 147 entities, 2.0 MB, at the default tolerance, and a `feature.pattern` of 12 such joints costs 18 s of CPU. The saddle is one intersection curve of two cylinders; its chamfer should be a handful of surfaces. Related: F-125. **Impact:** the truss's STEP holds the members without the weld beads (with them it would add 4.9 MB). Reproducer: [`findings/F-148-saddle-chamfer-cost/repro.json`](findings/F-148-saddle-chamfer-cost/repro.json)
@@ -1482,6 +1509,8 @@ direction that follows a parameter (a handle's lean) cannot be written.
 ## F-149
 
 **Bug.** A weld bead made from a coped tube and its chord (the union chamfered along the saddle, less the union) cannot be united with the coped tube: the boolean is refused "at the edge of tolerance", at 1e-3 mm and at 1e-6 mm, although bead and tube share the same cylinder/cylinder intersection, made twice the same way. The truss's prompt tester met it as `document.interference`: "whether `Diagonals` and `WeldsTopFall` overlap cannot be told: boolean does not support this: an imprinted curve that does not fit the edges it should coincide with (at the edge of tolerance)", for three of its four weld bodies. **Workaround in the example:** the welds stay bodies of their own, as a weldment's drawing lists them. Reproducer (22 steps): [`findings/F-149-bead-union-with-coped-tube/repro.json`](findings/F-149-bead-union-with-coped-tube/repro.json)
+
+**Status: fixed** in 3DCraft 0.4.0: the reproducer's tube with its weld builds and its `document.check` finds no problem (2026-12-13).
 
 ## F-150
 
@@ -1548,6 +1577,8 @@ direction that follows a parameter (a handle's lean) cannot be written.
 ## F-165
 
 **Bug.** On a box whose vertical corners are rounded R, a `feature.fillet` along the top rim is refused once its radius reaches R/2, where the corner's blend would be a horn or spindle torus; the common R6 corner with an R3 edge round cannot be built. A moulded or machined box carries exactly these rounds. **Workaround in the example:** the edge round (one wall plus 1 mm) stays under half the plan corner at every wall in the range. Reproducer: [`findings/F-165-round-over-rounded-corner/repro.json`](findings/F-165-round-over-rounded-corner/repro.json)
+
+**Status: fixed** in 3DCraft 0.4.0: the reproducer's R3 round over R6 corners builds, and a `document.check` after it finds no problem (2026-12-13).
 
 ## F-166
 
@@ -1650,6 +1681,8 @@ At 1e-6 mm it builds. The same on 3DCraft 0.1.3 and 0.2.0 (c7cab24f). Met in the
 (2026-11-19) and reduced by the coordinator. Many examples work at 0.02 mm, so a round on the simplest of rims
 should build there. Reproducer (three steps; change the tolerance to compare):
 [`findings/F-182-fillet-on-cylinder-rim-at-coarse-tolerance/repro.json`](findings/F-182-fillet-on-cylinder-rim-at-coarse-tolerance/repro.json).
+
+**Status: fixed** in 3DCraft 0.4.0: the reproducer builds at 0.02 mm, and a `document.check` after it finds no problem (2026-12-13).
 
 ## F-183
 
