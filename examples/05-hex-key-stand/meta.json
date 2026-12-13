@@ -65,14 +65,14 @@
     "features": 34,
     "assertions": 5,
     "warnings": 1,
-    "build_s": 0.4,
+    "build_s": 0.44,
     "load_s": 0.4,
     "load_cpu_s": 0.79,
     "file_bytes": 489527
   },
   "craft3d": {
-    "commit": "0ed70d67cdee",
-    "version": "0.3.1",
+    "commit": "928978445d9e",
+    "version": "0.4.0",
     "format_version": 79
   }
 }
