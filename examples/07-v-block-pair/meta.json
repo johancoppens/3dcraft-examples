@@ -88,14 +88,14 @@
     "features": 30,
     "assertions": 16,
     "warnings": 0,
-    "build_s": 0.32,
-    "load_s": 0.31,
-    "load_cpu_s": 0.5,
+    "build_s": 0.34,
+    "load_s": 0.34,
+    "load_cpu_s": 0.59,
     "file_bytes": 162693
   },
   "craft3d": {
-    "commit": "c7cab24f8953",
-    "version": "0.2.0",
-    "format_version": 77
+    "commit": "928978445d9e",
+    "version": "0.4.0",
+    "format_version": 79
   }
 }
