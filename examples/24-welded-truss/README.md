@@ -238,12 +238,15 @@ in the README.
   it, so one bead is made and copied rather than 24 chamfers on the united truss; its STEP is large for
   the same reason ([F-148](../../3DCRAFT-FEEDBACK.md#f-148): a chamfer round a saddle edge is slow to copy and large to
   export).
-- **Welds kept apart.** A bead made this way cannot be united with the coped diagonal it was made
-  against: the same tube-to-tube intersection, made twice, lands at the edge of tolerance ([F-149](../../3DCRAFT-FEEDBACK.md#f-149)). The welds are bodies of their own, as a weldment's
+- **Welds kept apart.** Before 0.4.0, a bead made this way could not be united with the coped diagonal it
+  was made against: the same tube-to-tube intersection, made twice, landed at the edge of tolerance
+  ([F-149](../../3DCRAFT-FEEDBACK.md#f-149)). 3DCraft 0.4.0 unites them in the reproducer (its tube with its
+  weld builds, and `document.check` finds no problem). The welds are bodies of their own, as a weldment's
   cut list would have them anyway.
-- **Cap plates turned.** A 2 mm round on the rim of a disc of about 92 mm radius or more is refused at
-  this tolerance ([F-147](../../3DCRAFT-FEEDBACK.md#f-147)), so the cap
-  plates are a turned section with the rounds drawn in.
+- **Cap plates turned.** Before 0.4.0, a 2 mm round on the rim of a disc of about 92 mm radius or more was
+  refused at this tolerance ([F-147](../../3DCRAFT-FEEDBACK.md#f-147)), so the cap plates are a turned
+  section with the rounds drawn in. 3DCraft 0.4.0 builds the reproducer's 2 mm round on a disc of
+  radius 100 mm; the example was not redesigned.
 - **Coping template.** The unfold cuts the tube open on a line of its own choosing and lays the band by
   its first edge ([F-150](../../3DCRAFT-FEEDBACK.md#f-150)), so the template lies at an angle and its seam is not on the crown or a flank
   ([F-073](../../3DCRAFT-FEEDBACK.md#f-073)); it has no crown or flank lines to align it by

@@ -269,8 +269,11 @@ centrifugal-stress check; kernel limits navigated.
 - **No electrical units.** 3DCraft has no volt, rpm or minute units, so the motor's 1750 KV is written
   `1750 / (60 s)` (revolutions per second per volt) and the battery's 25.2 V as a plain number; the stress
   formula checks its time dimension but not the volts.
-- **No sketch fillet.** The tangent points of the arm's eight arcs are worked out by hand as formulas
-  (seven helper variables) ([F-023](../../3DCRAFT-FEEDBACK.md#f-023)).
+- **Sketch fillets.** The tangent points of the arm's eight arcs are worked out by hand as formulas
+  (seven helper variables): before 0.4.0 a sketch had no corner round
+  ([F-023](../../3DCRAFT-FEEDBACK.md#f-023)). Since 0.4.0 `sketch.fillet` rounds a corner where two lines
+  meet, as three of the arm's arcs do, but refuses one where a line meets an arc, as the fillets into the
+  standoff boss and the motor pad do; the arm is drawn as before.
 - **Preview.** Drawn at `rotation` 90, where the carbon reads as a grey weave rather than brown
   ([F-054](../../3DCRAFT-FEEDBACK.md#f-054)), with the key light high (`light` [200, 70]) because the default
   one draws stepped shadow bands on the ground ([F-043](../../3DCRAFT-FEEDBACK.md#f-043)), and with

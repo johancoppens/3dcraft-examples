@@ -160,9 +160,10 @@ careful face names; no freeform.
 - **Engraving colour.** The dark engraving is drawn through an intersection with a coloured stencil,
   because `face.appearance` takes only literal face names and the faces a cut makes take the target's
   colour ([F-025](../../3DCRAFT-FEEDBACK.md#f-025)).
-- **Closed form plane.** The closed-form check measures halfway up the round-over: `volumeBelow` at the
-  plane of the engraving's floor is refused ("a face in the plane whose loops enclose no area";
-  [F-024](../../3DCRAFT-FEEDBACK.md#f-024)).
+- **Closed form plane.** The closed-form check measures halfway up the round-over: in 3DCraft 0.2.0,
+  `volumeBelow` at the plane of the engraving's floor was refused ("a face in the plane whose loops enclose
+  no area"; [F-024](../../3DCRAFT-FEEDBACK.md#f-024)). 3DCraft 0.3.1 and 0.4.0 measure the reproducer's
+  plane at a pocket floor; the example was not redesigned.
 - **Steps.** 149 steps, far over the guide of 50 for a simple example: 24 of them place the numerals one by
   one, since a text cannot be repeated round a dial with its value changing per copy
   ([F-027](../../3DCRAFT-FEEDBACK.md#f-027)), and 45 set or publish variables.

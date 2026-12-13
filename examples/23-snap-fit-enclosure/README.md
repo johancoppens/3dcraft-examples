@@ -231,10 +231,11 @@ in the README.
   checks are not proven ([F-102](../../3DCRAFT-FEEDBACK.md#f-102)).
 - **Wall thickness.** `measure.thickness` of a drafted, shelled tray finds 0.00004 mm at its rim and proves
   0 ([F-020](../../3DCRAFT-FEEDBACK.md#f-020)).
-- **Edge rounds over rounded corners.** A round along the rim of a box with rounded corners is refused once
-  its radius reaches half the corners' radius (a horn or spindle torus)
-  ([F-165](../../3DCRAFT-FEEDBACK.md#f-165)); here the edge round, one wall plus
-  1 mm, stays under half the plan corner at every wall in the range.
+- **Edge rounds over rounded corners.** Before 0.4.0, a round along the rim of a box with rounded corners
+  was refused once its radius reached half the corners' radius (a horn or spindle torus)
+  ([F-165](../../3DCRAFT-FEEDBACK.md#f-165)), so the edge round here, one wall plus 1 mm, stays under half
+  the plan corner at every wall in the range. 3DCraft 0.4.0 builds the reproducer's round, R3 over R6
+  corners, right at that limit; the example was not redesigned and keeps its edge round under it.
 - **Names.** The three notches cut by `feature.extrude` with `cut` keep the automatic names of their tools,
   `Extrude1` to `Extrude3`, and their faces are named after those tools
   ([F-002](../../3DCRAFT-FEEDBACK.md#f-002)).

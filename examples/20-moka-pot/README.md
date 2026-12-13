@@ -220,8 +220,10 @@ in the README.
   ([F-111](../../3DCRAFT-FEEDBACK.md#f-111), [F-014](../../3DCRAFT-FEEDBACK.md#f-014)).
 - **Corner chains.** A fillet's `chain` stops at the twelve-gon's corners, so the boiler, the cores and the
   lid need their edge pairs written out ([F-088](../../3DCRAFT-FEEDBACK.md#f-088)).
-- **The handle's end.** Its round takes the section's corner radius: a radius between half of it and all of
-  it is refused ([F-066](../../3DCRAFT-FEEDBACK.md#f-066)).
+- **The handle's end.** Its round takes the section's corner radius: before 0.4.0 a radius between half of
+  it and all of it was refused ([F-066](../../3DCRAFT-FEEDBACK.md#f-066)). 3DCraft 0.4.0 builds such a round
+  on a rod's end (the reproducer's 0.6 of the radius) and still refuses the whole radius as too large; the
+  example was not redesigned.
 - **The valve boss's draft.** A datum plane made from the facet's name lies on the facet as it was before
   the draft, so the boss is drafted about its own base face instead; 3DCraft now warns and names the
   drafted face ([F-133](../../3DCRAFT-FEEDBACK.md#f-133)).

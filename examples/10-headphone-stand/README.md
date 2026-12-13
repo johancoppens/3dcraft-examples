@@ -173,10 +173,11 @@ four-segment sweep, mass and stability outputs, and three kernel limits worked a
 - **Root fillet.** A fillet at the foot of the lofted column is refused from 12 mm up ("the rolling ball
   along this edge could not be followed"), on a column nowhere near that tight. It is refused from 14 mm
   on a round column. The root is rounded 10 mm ([F-065](../../3DCRAFT-FEEDBACK.md#f-065)).
-- **Hook tip.** Rounding a rod's end to a full ball with `feature.fillet` is refused at every radius from
-  half the rod's radius up. The refusal for a radius between half and the whole says that exactly the
-  rod's radius gives a piece of a ball, but that radius is then refused as too large. The tip is a sphere
-  joined to the rod instead ([F-066](../../3DCRAFT-FEEDBACK.md#f-066)).
+- **Hook tip.** Rounding a rod's end to a full ball with `feature.fillet` is refused: the rod's own radius
+  is too large (on a 5 mm rod 3DCraft 0.4.0 finds just under 4.99 mm to fit). Before 0.4.0 every radius
+  from half the rod's radius up was refused; 0.4.0 builds a round between half and the whole (the
+  reproducer's 0.6 of the radius). The tip is a sphere joined to the rod instead
+  ([F-066](../../3DCRAFT-FEEDBACK.md#f-066)).
 - **Draft proof.** On spline faces `measure.draft` samples, so an assertion over them is not proven
   ([F-067](../../3DCRAFT-FEEDBACK.md#f-067)); on rounds the bound it proves is loose ([F-102](../../3DCRAFT-FEEDBACK.md#f-102)).
 - **Wall thickness.** `measure.thickness` of the whole stand finds the 2.4 mm floor, proves `atLeast` 0
