@@ -216,6 +216,7 @@
       }
     }
   ],
+  "budget_exception": "Its CPU time to open is over the budget, its wall time is not: at 0.4.0 it opens in 2.75 s (budget 4 s) with 12.5 to 13.1 s of CPU against 12 s, and on one core, as on the web, in 7.7 s. 3DCraft 0.2.0 and 0.3.1 opening the same model side by side on 2026-12-13 spent as much (12.7 to 13.2 s), so it is not a cost gained since the 9.52 s measured on 2026-11-19, which 0.2.0 no longer reproduces; 3DCraft spends 1.7 times a single core's work when it opens the model on all cores, reported as a finding. Remove this exception when 3DCraft opens it within the budget again.",
   "prompt_test": {
     "date": "2026-11-19",
     "model": "Claude Sonnet 5.5, through craft3d-cli 0.2.0 (c7cab24f)",

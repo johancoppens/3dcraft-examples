@@ -160,8 +160,8 @@ box, each product and eight random points; it does not try every value.
 
 ## Files
 
-- `ventoux-relief.3dcraft`: the model. It opens in 3.27 s (9.52 s of CPU) and is 152 KB
-  (`meta.json`, `stats`).
+- `ventoux-relief.3dcraft`: the model. It opens in 2.75 s (12.49 s of CPU, over the gallery's 12 s: see
+  *Load time* below) and is 152 KB (`meta.json`, `stats`).
 - `build.json`: the 142 steps that build it, written by `make.py`.
 - `make.py`: `make.py fetch` downloads the data and writes `data/`; `make.py` writes `build.json` from
   `data/` alone.
@@ -197,6 +197,12 @@ Licence Ouverte / Open Licence 2.0, extracted 2026-11-07.
 
 ## Platform notes
 
+- **Load time.** The relief opens in 2.75 s, within the 4 s a complex example may take, but its threads
+  together spend 12.5 to 13.1 s of CPU on it, over the 12 s the gallery allows; on one core, as the web
+  build runs, it opens in 7.7 s. 3DCraft 0.2.0 and 0.3.1, opening the same model side by side on the same
+  machine, spend as much (12.7 to 13.2 s), so this is not a cost the model or 3DCraft gained since this page
+  gave 9.52 s (2026-11-19), a figure 0.2.0 no longer reproduces. `meta.json` carries a budget exception
+  that says so, to be removed when 3DCraft opens it within the budget again.
 - **The road between the pins.** A band along the road, intersected with the terrain, costs 4.8 s and
   56 s of CPU at load; projecting its outline onto the terrain (`feature.surface.trim`) is cheap but is
   refused at some exaggerations, and `feature.plate` refuses the projected patch. The road is marked by
