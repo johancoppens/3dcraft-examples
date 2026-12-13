@@ -145,12 +145,19 @@ Name the process; prove with assertions what can be proven:
 ### 4.4 Light
 Loading means opening the `.3dcraft` and regenerating it; the tool measures it (`stats.load_s`,
 `craft3d-cli info`, the least of two openings, since other agents' work only adds time). Budgets on a reference machine: **simple ≤ 1 s, difficult ≤ 2 s, complex ≤ 4 s**,
-file ≤ 1 MB, and CPU time (all threads, `stats.load_cpu_s`) at most 3 × the load budget: the web build is
-single-threaded, so the CPU time is roughly what it waits. A timing taken while the machine is busy (load
+file ≤ 1 MB, and the time to open on one core (`stats.load_one_core_s`) at most **2 s, 4 s and 8 s** for
+the three: the web build is single-threaded, so that is roughly what it waits. The tool takes it from the same opening held
+to one core with `taskset` (the fastest core the machine has, a performance core where there are two kinds;
+the least of two openings); where a run cannot be held to one core (no `taskset`: macOS, Windows) it says so
+and leaves that budget unchecked. The CPU time of all threads (`stats.load_cpu_s`) is kept for the record
+only: it counts a hyperthread's seconds beside its core's and a slower core's seconds as more work, so it
+measures the machine as much as the model. A timing taken while the machine is busy (load
 average over half its CPUs) only warns; the coordinator re-measures at a quiet moment. For scale: the
 guide's chassis opens in 9 s and its fuel tank in 55 s, both far too slow for this gallery. Over budget,
 simplify (fewer, larger features; a pattern instead of copies; no needless booleans); only the coordinator
-grants an exception (`meta.json` `budget_exception` with the reason).
+grants an exception, and only for the budgets it names: `meta.json` `budget_exception` is
+`{"budgets": ["one_core"], "reason": "…"}`, its budgets among `wall` (the time to open), `one_core` and
+`size`. The others stay checked, and the tool warns when an excepted budget is met again.
 
 ### 4.5 Parametric, named, minimal
 - Every size a maker might change is a variable; everything derived is a formula. No magic numbers in

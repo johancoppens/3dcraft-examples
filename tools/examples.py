@@ -12,8 +12,9 @@
 Without an ID: every example under examples/. Every craft3d-cli run is capped in memory
 (systemd-run, when there is one) and in time. CRAFT3D_CLI names the binary (default: craft3d-cli
 on PATH); by what its --version reports, it must be the 3DCraft commit pinned in tools/pin.json,
-or the release named there, with the pinned file format. Linux and macOS only. Exit code 0 when
-all passed.
+or the release named there, with the pinned file format. Linux and macOS only; the time to open on
+one core is measured on Linux only (taskset), and elsewhere its budget is not checked. Exit code 0
+when all passed.
 """
 
 import argparse
@@ -45,8 +46,12 @@ PREVIEW_LOOK_KEYS = {"light", "rotation", "reflections"}
 
 TIERS = ("simple", "difficult", "complex")
 BUDGET_LOAD_S = {"simple": 1.0, "difficult": 2.0, "complex": 4.0}
+# The time to open on one core (stats.load_one_core_s), as the single-threaded web build runs it.
+BUDGET_ONE_CORE_S = {"simple": 2.0, "difficult": 4.0, "complex": 8.0}
 MEASURED_AT_LOAD = 0.0  # the 1-minute load average when the last load time was measured
 BUDGET_BYTES = 1_000_000
+# What a meta.json budget_exception may name: the wall time, the time on one core, the file size.
+BUDGETS = ("wall", "one_core", "size")
 STEP_GUIDE = {"simple": 50, "difficult": 120, "complex": 250}
 REQUIRED_META = ("id", "title", "summary", "description", "domain", "process", "tier",
                  "difficulty", "standards", "materials")
@@ -77,6 +82,7 @@ VERSION_LINE = re.compile(r"^craft3d-cli (?P<version>\S+) \((?:(?P<commit>[0-9A-
 
 _cli = None
 _build = None  # (version, commit or None, format) of _cli
+_core = None  # (CPU or None, how it was chosen or why there is none), found once
 
 
 def die(message):
@@ -158,14 +164,47 @@ def built_with(file_format):
     return {"commit": commit[:12] if commit else None, "version": version, "format_version": file_format}
 
 
-def run_cli(args, cwd, memory="3G", timeout=900):
-    """Runs craft3d-cli under a memory cap and a timeout; returns (result, seconds)."""
-    command = capped([cli()] + list(args), memory, timeout)
+def sysfs_number(cpu, name):
+    try:
+        return int(Path(f"/sys/devices/system/cpu/cpu{cpu}/{name}").read_text())
+    except (OSError, ValueError):
+        return 0
+
+
+def one_core():
+    """The CPU that the one-core openings are held to, as (CPU, how it was chosen), or (None, why there is none).
+    The fastest CPU this process may run on: by the kernel's cpu_capacity, then by cpufreq's highest frequency, so
+    a performance core on a machine with performance and efficient cores; the lowest-numbered of equals. Holding a
+    run to it takes taskset (Linux): elsewhere there is none."""
+    global _core
+    if _core is None:
+        if not shutil.which("taskset") or not hasattr(os, "sched_getaffinity"):
+            _core = (None, "no run can be held to one core here (that takes Linux and its taskset)")
+        else:
+            allowed = sorted(os.sched_getaffinity(0))
+            ranks = {cpu: (sysfs_number(cpu, "cpu_capacity"), sysfs_number(cpu, "cpufreq/cpuinfo_max_freq"))
+                     for cpu in allowed}
+            best = max(allowed, key=lambda cpu: (ranks[cpu], -cpu))
+            how = (f"the fastest of the {len(allowed)} this tool may use" if len(set(ranks.values())) > 1
+                   else f"the {len(allowed)} this tool may use report the same speed")
+            if ranks[best][1]:
+                how += f"; {ranks[best][1] // 1000} MHz at most"
+            _core = (best, f"CPU {best} ({how})")
+            print(f"note: one-core openings held to {_core[1]}", file=sys.stderr)
+    return _core
+
+
+def run_cli(args, cwd, memory="3G", timeout=900, core=None):
+    """Runs craft3d-cli under a memory cap and a timeout, held to the CPU `core` when one is given (taskset);
+    returns (result, seconds)."""
+    pin = ["taskset", "-c", str(core)] if core is not None else []
+    command = capped(pin + [cli()] + list(args), memory, timeout)
     start = time.monotonic()
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
     result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
     after = resource.getrusage(resource.RUSAGE_CHILDREN)
-    # CPU time of the run (all threads): what a single-threaded host such as the web build pays.
+    # CPU time of the run, all threads together. Not what the single-threaded web build pays: a hyperthread's
+    # seconds count beside its core's, and a slower core's as more (AGENTS.md §4.4).
     result.cpu_seconds = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
     return result, time.monotonic() - start
 
@@ -306,15 +345,22 @@ def build_into(eid, target, meta):
                 deflate_zip(target / export["path"])
     final = target / f"{slug(eid)}.3dcraft"
     building.replace(final)
-    # The least of two openings: other work on the machine only ever adds time.
+    # The least of two openings: other work on the machine only ever adds time. Each on all threads, and held to
+    # one core as the single-threaded web build runs it (where a run can be held to one core).
     global MEASURED_AT_LOAD
-    load_s = load_cpu_s = None
+    load_s = load_cpu_s = one_core_s = None
+    core, _ = one_core()
     for _ in range(2):
         result, seconds = run_cli(["info", final], cwd=target)
         if result.returncode != 0:
             raise CheckError(explain_failure(result, "craft3d-cli info failed"))
         load_s = seconds if load_s is None else min(load_s, seconds)
         load_cpu_s = result.cpu_seconds if load_cpu_s is None else min(load_cpu_s, result.cpu_seconds)
+        if core is not None:
+            result, seconds = run_cli(["info", final], cwd=target, core=core)
+            if result.returncode != 0:
+                raise CheckError(explain_failure(result, "craft3d-cli info on one core failed"))
+            one_core_s = seconds if one_core_s is None else min(one_core_s, seconds)
     MEASURED_AT_LOAD = os.getloadavg()[0]
     doc = manifest(final)
     ids = Counter(step_id(s) for s in script)
@@ -330,6 +376,7 @@ def build_into(eid, target, meta):
         "build_s": round(seconds, 2),
         "load_s": round(load_s, 2),
         "load_cpu_s": round(load_cpu_s, 2),
+        "load_one_core_s": round(one_core_s, 2) if one_core_s is not None else None,
         "file_bytes": final.stat().st_size,
     }, doc, report
 
@@ -378,14 +425,39 @@ def lint(eid, meta, doc, stats, script):
     timing = warnings if busy else errors
     busy_note = (f" (measured at load average {MEASURED_AT_LOAD:.1f} on {os.cpu_count()} CPUs: "
                  "re-measure at a quiet moment)") if busy else ""
-    if stats["load_s"] > BUDGET_LOAD_S[tier] and not meta.get("budget_exception"):
-        timing.append(f"loads in {stats['load_s']} s, budget {BUDGET_LOAD_S[tier]} s for {tier}{busy_note}")
-    cpu_budget = 3 * BUDGET_LOAD_S[tier]
-    if stats.get("load_cpu_s", 0) > cpu_budget and not meta.get("budget_exception"):
-        timing.append(f"loads in {stats['load_cpu_s']} s of CPU (the single-threaded web build's time), "
-                      f"budget {cpu_budget} s for {tier}{busy_note}")
-    if stats["file_bytes"] > BUDGET_BYTES and not meta.get("budget_exception"):
-        errors.append(f"{stats['file_bytes']} bytes, budget {BUDGET_BYTES}")
+    # A budget exception names the budgets it excepts; the others stay checked.
+    exception = meta.get("budget_exception")
+    excepted = set()
+    if exception is not None:
+        budgets = exception.get("budgets") if isinstance(exception, dict) else None
+        reason = exception.get("reason") if isinstance(exception, dict) else None
+        if (not isinstance(budgets, list) or not budgets or not all(b in BUDGETS for b in budgets)
+                or not isinstance(reason, str) or not reason.strip() or set(exception) != {"budgets", "reason"}):
+            errors.append('meta.json: budget_exception must be {"budgets": [...], "reason": "..."}, naming the '
+                          f"budgets it excepts among {', '.join(BUDGETS)}")
+        else:
+            excepted = set(budgets)
+    over = {}
+    if stats["load_s"] > BUDGET_LOAD_S[tier]:
+        over["wall"] = f"loads in {stats['load_s']} s, budget {BUDGET_LOAD_S[tier]} s for {tier}{busy_note}"
+    one_core_s = stats.get("load_one_core_s")
+    if one_core_s is None:
+        core, why = one_core()
+        why = why if core is None else "no figure in the stats"
+        warnings.append(f"the time to open on one core was not measured, so its budget of "
+                        f"{BUDGET_ONE_CORE_S[tier]} s for {tier} is not checked: {why}")
+    elif one_core_s > BUDGET_ONE_CORE_S[tier]:
+        over["one_core"] = (f"loads in {one_core_s} s on one core (as the single-threaded web build runs it), "
+                            f"budget {BUDGET_ONE_CORE_S[tier]} s for {tier}{busy_note}")
+    if stats["file_bytes"] > BUDGET_BYTES:
+        over["size"] = f"{stats['file_bytes']} bytes, budget {BUDGET_BYTES}"
+    for budget, message in over.items():
+        if budget not in excepted:
+            (errors if budget == "size" else timing).append(message)
+    for budget in sorted(excepted - set(over)):
+        if budget != "one_core" or one_core_s is not None:
+            warnings.append(f"budget_exception excepts {budget}, but the example is within that budget: "
+                            "remove it from the exception")
     if stats["steps"] > STEP_GUIDE[tier]:
         warnings.append(f"{stats['steps']} steps, guide {STEP_GUIDE[tier]} for {tier}")
     if not 2 <= stats["parameters"] <= 4:
@@ -411,7 +483,8 @@ def cmd_build(ids):
             for e in errors:
                 print(f"{eid}: ERROR: {e}")
             print(f"{eid}: built, {stats['steps']} steps, {stats['features']} features, "
-                  f"load {stats['load_s']} s, {stats['file_bytes']} bytes")
+                  f"load {stats['load_s']} s, on one core {stats['load_one_core_s']} s, "
+                  f"{stats['file_bytes']} bytes")
             failed += bool(errors)
         except CheckError as e:
             print(f"{eid}: FAILED: {e}")

@@ -75,7 +75,8 @@ craft3d-cli run --new '{"units":"mm"}' --script examples/01-socket-head-cap-scre
 that points at it. Instead of `PATH`, `CRAFT3D_CLI` may name the binary (or that link).
 
 **The tool.** `tools/examples.py` (Python 3, standard library only) made and checked every example. It runs on Linux
-and macOS, not on Windows. It needs the 3DCraft build this repository is pinned to, as `craft3d-cli --version`
+and macOS, not on Windows; the time to open on one core (`AGENTS.md` §4.4) it measures on Linux only, with
+`taskset`, and on macOS it warns that it leaves that budget unchecked. It needs the 3DCraft build this repository is pinned to, as `craft3d-cli --version`
 reports it: the commit in [`tools/pin.json`](tools/pin.json), or the release named there (0.4.0) with the file
 format named there (79), so the installed 3DCraft 0.4.0 runs it. It refuses any other build, because it compares
 what it rebuilds byte for byte with the committed files and another build may write other bytes. `--version` names

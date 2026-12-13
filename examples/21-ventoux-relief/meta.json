@@ -216,7 +216,6 @@
       }
     }
   ],
-  "budget_exception": "Its CPU time to open is over the budget; its wall time and file size are not. At 0.4.0, on the reference machine (14 threads: two performance cores with hyperthreads and ten efficient cores), it opens in 2.75 s against the 4 s budget, its file is 152 285 bytes against 1 MB, and its threads spend 12.5 to 13.1 s of CPU against 12 s; on one core, as on the web, it opens in 7.7 s. 3DCraft 0.2.0 and 0.3.1 opening the same model side by side on 2026-12-13 spent as much (12.7 to 13.2 s), so it is not a cost gained since the 9.52 s measured on 2026-11-19, which 0.2.0 no longer reproduces. On two full cores its threads spend about 1.6 % more than on one (7.75 s against 7.63 s); the summed CPU seconds depend on which cores run the threads: 14.25 s on the two performance cores with their hyperthreads (counted beside their core), 13.00 s on eight of the slower efficient cores, 12.97 s on all 14 threads (each the median of three openings held to those cores). Remove this exception when the quiet stats.load_cpu_s on the reference machine is at most 12 s, or the budget rule of AGENTS.md §4.4 changes.",
   "prompt_test": {
     "date": "2026-11-19",
     "model": "Claude Sonnet 5.5, through craft3d-cli 0.2.0 (c7cab24f)",
