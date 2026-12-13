@@ -160,8 +160,8 @@ box, each product and eight random points; it does not try every value.
 
 ## Files
 
-- `ventoux-relief.3dcraft`: the model. It opens in 2.75 s (12.49 s of CPU, over the gallery's 12 s: see
-  *Load time* below) and is 152 KB (`meta.json`, `stats`).
+- `ventoux-relief.3dcraft`: the model. It opens in 2.75 s, and in 7.63 s on one core (see *Load time*
+  below), and is 152 KB (`meta.json`, `stats`).
 - `build.json`: the 142 steps that build it, written by `make.py`.
 - `make.py`: `make.py fetch` downloads the data and writes `data/`; `make.py` writes `build.json` from
   `data/` alone.
@@ -198,17 +198,17 @@ Licence Ouverte / Open Licence 2.0, extracted 2026-11-07.
 ## Platform notes
 
 - **Load time.** On the reference machine (14 threads: two performance cores with hyperthreads and ten
-  efficient cores) the relief opens in 2.75 s, within the 4 s a complex example may take, but its threads
-  together spend 12.5 to 13.1 s of CPU on it, over the 12 s the gallery allows; on one core, as the web
-  build runs, it opens in 7.7 s. 3DCraft 0.2.0 and 0.3.1, opening the same model side by side on the
+  efficient cores) the relief opens in 2.75 s, within the 4 s a complex example may take, and on one core,
+  as the web build runs, in 7.7 s, within the gallery's budget for one core; its threads together spend
+  12.5 to 13.1 s of CPU on it. 3DCraft 0.2.0 and 0.3.1, opening the same model side by side on the
   reference machine, spend as much (12.7 to 13.2 s), so this is not a cost the model or 3DCraft gained
   since this page gave 9.52 s (2026-11-19), a figure 0.2.0 no longer reproduces. On two full cores the
   threads spend about 1.6 % more than on one (7.75 s against 7.63 s). The summed CPU seconds depend on
   which cores run the threads: 14.25 s on the two performance cores with their hyperthreads, whose seconds
   are counted beside their core's, 13.00 s on eight of the efficient cores, which are slower, and 12.97 s on
-  all 14 threads (each the median of three openings held to those cores). `meta.json` carries a budget
-  exception with these figures, to be removed when the quiet `stats.load_cpu_s` on the reference machine is
-  at most 12 s, or the budget rule of `AGENTS.md` §4.4 changes.
+  all 14 threads (each the median of three openings held to those cores). The gallery's budget was on
+  those summed seconds (12 s), and `meta.json` carried an exception for them, until `AGENTS.md` §4.4 moved
+  the budget to the time on one core.
 - **The road between the pins.** A band along the road, intersected with the terrain, costs 4.8 s and
   56 s of CPU at load; projecting its outline onto the terrain (`feature.surface.trim`) is cheap but is
   refused at some exaggerations, and `feature.plate` refuses the projected patch. The road is marked by
