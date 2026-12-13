@@ -147,8 +147,8 @@ Loading means opening the `.3dcraft` and regenerating it; the tool measures it (
 `craft3d-cli info`, the least of two openings, since other agents' work only adds time). Budgets on a reference machine: **simple ≤ 1 s, difficult ≤ 2 s, complex ≤ 4 s**,
 file ≤ 1 MB, and the time to open on one core (`stats.load_one_core_s`) at most **2 s, 4 s and 8 s** for
 the three: the web build is single-threaded, so that is roughly what it waits. The tool takes it from the same opening held
-to one core with `taskset` (the fastest core the machine has, a performance core where there are two kinds;
-the least of two openings); where a run cannot be held to one core (no `taskset`: macOS, Windows) it says so
+to one core with `taskset` (the fastest core the tool may use, a performance core where there are two kinds;
+the least of two openings); where a run cannot be held to one core (no `taskset`, as on macOS) it says so
 and leaves that budget unchecked. The CPU time of all threads (`stats.load_cpu_s`) is kept for the record
 only: it counts a hyperthread's seconds beside its core's and a slower core's seconds as more work, so it
 measures the machine as much as the model. A timing taken while the machine is busy (load

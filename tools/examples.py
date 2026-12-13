@@ -366,7 +366,7 @@ def build_into(eid, target, meta):
     ids = Counter(step_id(s) for s in script)
     # document.check reports its assertions under assertionSummary (since 3DCraft 150f0015, F-151).
     assertions = report.get("assertionSummary") or {}
-    return {
+    stats = {
         "steps": len(script),
         "variables": ids["variable.set"],
         "parameters": ids["variable.publish"],
@@ -378,7 +378,10 @@ def build_into(eid, target, meta):
         "load_cpu_s": round(load_cpu_s, 2),
         "load_one_core_s": round(one_core_s, 2) if one_core_s is not None else None,
         "file_bytes": final.stat().st_size,
-    }, doc, report
+    }
+    if one_core_s is None:
+        del stats["load_one_core_s"]  # not measured: left out rather than written as null
+    return stats, doc, report
 
 
 def lint(eid, meta, doc, stats, script):
@@ -432,9 +435,10 @@ def lint(eid, meta, doc, stats, script):
         budgets = exception.get("budgets") if isinstance(exception, dict) else None
         reason = exception.get("reason") if isinstance(exception, dict) else None
         if (not isinstance(budgets, list) or not budgets or not all(b in BUDGETS for b in budgets)
-                or not isinstance(reason, str) or not reason.strip() or set(exception) != {"budgets", "reason"}):
+                or len(set(budgets)) != len(budgets) or not isinstance(reason, str) or not reason.strip()
+                or set(exception) != {"budgets", "reason"}):
             errors.append('meta.json: budget_exception must be {"budgets": [...], "reason": "..."}, naming the '
-                          f"budgets it excepts among {', '.join(BUDGETS)}")
+                          f"budgets it excepts among {', '.join(BUDGETS)}, each once")
         else:
             excepted = set(budgets)
     over = {}
@@ -482,9 +486,9 @@ def cmd_build(ids):
                 print(f"{eid}: warning: {w}")
             for e in errors:
                 print(f"{eid}: ERROR: {e}")
+            on_one_core = f"{stats['load_one_core_s']} s" if "load_one_core_s" in stats else "not measured"
             print(f"{eid}: built, {stats['steps']} steps, {stats['features']} features, "
-                  f"load {stats['load_s']} s, on one core {stats['load_one_core_s']} s, "
-                  f"{stats['file_bytes']} bytes")
+                  f"load {stats['load_s']} s, on one core {on_one_core}, {stats['file_bytes']} bytes")
             failed += bool(errors)
         except CheckError as e:
             print(f"{eid}: FAILED: {e}")
