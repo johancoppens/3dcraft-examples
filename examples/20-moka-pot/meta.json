@@ -84,6 +84,7 @@
     "build_s": 2.26,
     "load_s": 2.26,
     "load_cpu_s": 4.72,
+    "load_one_core_s": 3.49,
     "file_bytes": 248515
   },
   "craft3d": {
