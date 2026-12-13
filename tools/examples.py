@@ -49,6 +49,13 @@ BUDGET_LOAD_S = {"simple": 1.0, "difficult": 2.0, "complex": 4.0}
 # The time to open on one core (stats.load_one_core_s), as the single-threaded web build runs it.
 BUDGET_ONE_CORE_S = {"simple": 2.0, "difficult": 4.0, "complex": 8.0}
 MEASURED_AT_LOAD = 0.0  # the 1-minute load average when the last load time was measured
+# Other work while the last one-core figure was taken (/proc/stat), or None where that cannot be read: the share of
+# the time its core (the CPU and its hyperthread siblings) spent on it, and the CPUs it kept busy elsewhere.
+# Above either limit a one-core miss only warns: an opening held to one core slows down for work on its sibling
+# long before the load average says busy (AGENTS.md §4.4).
+ONE_CORE_OTHER = None
+QUIET_CORE = 0.02
+QUIET_ELSEWHERE = 1.5
 BUDGET_BYTES = 1_000_000
 # What a meta.json budget_exception may name: the wall time, the time on one core, the file size.
 BUDGETS = ("wall", "one_core", "size")
@@ -194,19 +201,56 @@ def one_core():
     return _core
 
 
+def busy_seconds():
+    """Seconds each CPU has spent busy since the machine started ({cpu: seconds}; /proc/stat, all but idle and
+    iowait), or None where there is no /proc/stat."""
+    try:
+        busy = {}
+        for line in Path("/proc/stat").read_text().splitlines():
+            name, *fields = line.split()
+            if name.startswith("cpu") and name[3:].isdigit():
+                v = [int(x) for x in fields[:8]]
+                busy[int(name[3:])] = (sum(v) - v[3] - v[4]) / os.sysconf("SC_CLK_TCK")
+        return busy
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def core_of(cpu):
+    """The CPUs of `cpu`'s core: itself and its hyperthread siblings (sysfs thread_siblings_list)."""
+    cpus = {cpu}
+    try:
+        for part in Path(f"/sys/devices/system/cpu/cpu{cpu}/topology/thread_siblings_list").read_text().split(","):
+            low, _, high = part.strip().partition("-")
+            cpus.update(range(int(low), int(high or low) + 1))
+    except (OSError, ValueError):
+        pass
+    return cpus
+
+
 def run_cli(args, cwd, memory="3G", timeout=900, core=None):
     """Runs craft3d-cli under a memory cap and a timeout, held to the CPU `core` when one is given (taskset);
-    returns (result, seconds)."""
+    returns (result, seconds). A run held to one core also gets `others`: (the share of its core's time, the CPUs
+    elsewhere) that other work took meanwhile, or None."""
     pin = ["taskset", "-c", str(core)] if core is not None else []
     command = capped(pin + [cli()] + list(args), memory, timeout)
+    busy = busy_seconds() if core is not None else None
     start = time.monotonic()
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
     result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
     after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    seconds = time.monotonic() - start
     # CPU time of the run, all threads together. Not what the single-threaded web build pays: a hyperthread's
     # seconds count beside its core's, and a slower core's as more (AGENTS.md §4.4).
     result.cpu_seconds = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
-    return result, time.monotonic() - start
+    busy_after = busy_seconds() if busy is not None else None
+    result.others = None
+    if busy_after is not None and seconds > 0:
+        spent = {cpu: busy_after[cpu] - busy.get(cpu, 0.0) for cpu in busy_after}
+        on_core = sum(s for cpu, s in spent.items() if cpu in core_of(core)) - result.cpu_seconds
+        elsewhere = sum(s for cpu, s in spent.items() if cpu not in core_of(core))
+        result.others = (max(0.0, on_core) / seconds, max(0.0, elsewhere) / seconds)
+    return result, seconds
 
 
 def explain_failure(result, what):
@@ -347,8 +391,8 @@ def build_into(eid, target, meta):
     building.replace(final)
     # The least of two openings: other work on the machine only ever adds time. Each on all threads, and held to
     # one core as the single-threaded web build runs it (where a run can be held to one core).
-    global MEASURED_AT_LOAD
-    load_s = load_cpu_s = one_core_s = None
+    global MEASURED_AT_LOAD, ONE_CORE_OTHER
+    load_s = load_cpu_s = one_core_s = ONE_CORE_OTHER = None
     core, _ = one_core()
     for _ in range(2):
         result, seconds = run_cli(["info", final], cwd=target)
@@ -360,7 +404,8 @@ def build_into(eid, target, meta):
             result, seconds = run_cli(["info", final], cwd=target, core=core)
             if result.returncode != 0:
                 raise CheckError(explain_failure(result, "craft3d-cli info on one core failed"))
-            one_core_s = seconds if one_core_s is None else min(one_core_s, seconds)
+            if one_core_s is None or seconds < one_core_s:
+                one_core_s, ONE_CORE_OTHER = seconds, result.others
     MEASURED_AT_LOAD = os.getloadavg()[0]
     doc = manifest(final)
     ids = Counter(step_id(s) for s in script)
@@ -441,6 +486,13 @@ def lint(eid, meta, doc, stats, script):
                           f"budgets it excepts among {', '.join(BUDGETS)}, each once")
         else:
             excepted = set(budgets)
+    # Held to one core, an opening slows down for other work far below the busy load (on its hyperthread sibling):
+    # a miss measured beside such work only warns too.
+    disturbed = ONE_CORE_OTHER is not None and (ONE_CORE_OTHER[0] > QUIET_CORE or ONE_CORE_OTHER[1] > QUIET_ELSEWHERE)
+    disturbed_note = busy_note
+    if disturbed and not busy:
+        disturbed_note = (f" (other work took {100 * ONE_CORE_OTHER[0]:.0f} % of its core and {ONE_CORE_OTHER[1]:.1f} "
+                          "CPUs elsewhere while it was measured: re-measure at a quiet moment)")
     over = {}
     if stats["load_s"] > BUDGET_LOAD_S[tier]:
         over["wall"] = f"loads in {stats['load_s']} s, budget {BUDGET_LOAD_S[tier]} s for {tier}{busy_note}"
@@ -452,12 +504,18 @@ def lint(eid, meta, doc, stats, script):
                         f"{BUDGET_ONE_CORE_S[tier]} s for {tier} is not checked: {why}")
     elif one_core_s > BUDGET_ONE_CORE_S[tier]:
         over["one_core"] = (f"loads in {one_core_s} s on one core (as the single-threaded web build runs it), "
-                            f"budget {BUDGET_ONE_CORE_S[tier]} s for {tier}{busy_note}")
+                            f"budget {BUDGET_ONE_CORE_S[tier]} s for {tier}{disturbed_note}")
     if stats["file_bytes"] > BUDGET_BYTES:
         over["size"] = f"{stats['file_bytes']} bytes, budget {BUDGET_BYTES}"
     for budget, message in over.items():
-        if budget not in excepted:
-            (errors if budget == "size" else timing).append(message)
+        if budget in excepted:
+            continue
+        if budget == "size":
+            errors.append(message)
+        elif budget == "one_core" and disturbed:
+            warnings.append(message)
+        else:
+            timing.append(message)
     for budget in sorted(excepted - set(over)):
         if budget != "one_core" or one_core_s is not None:
             warnings.append(f"budget_exception excepts {budget}, but the example is within that budget: "

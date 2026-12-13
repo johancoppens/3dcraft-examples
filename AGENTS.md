@@ -152,7 +152,10 @@ the least of two openings); where a run cannot be held to one core (no `taskset`
 and leaves that budget unchecked. The CPU time of all threads (`stats.load_cpu_s`) is kept for the record
 only: it counts a hyperthread's seconds beside its core's and a slower core's seconds as more work, so it
 measures the machine as much as the model. A timing taken while the machine is busy (load
-average over half its CPUs) only warns; the coordinator re-measures at a quiet moment. For scale: the
+average over half its CPUs) only warns; so does a time on one core taken while other work took over 2 % of
+that core (its hyperthread sibling slows it most) or over 1.5 CPUs elsewhere, which the tool reads from
+`/proc/stat`, since a run held to one core slows down long before the load says busy. The coordinator
+re-measures at a quiet moment. For scale: the
 guide's chassis opens in 9 s and its fuel tank in 55 s, both far too slow for this gallery. Over budget,
 simplify (fewer, larger features; a pattern instead of copies; no needless booleans); only the coordinator
 grants an exception, and only for the budgets it names: `meta.json` `budget_exception` is
