@@ -186,8 +186,9 @@ in the README.
 ## Platform notes
 
 - **Tolerance.** The document's tolerance is set to 0.01 mm (`document.setTolerance`), far below what
-  wood holds or a router cuts: the model opens in 2.17 s (7.21 s of CPU); in a trial at 1e-4 mm it took
-  3.67 s and 13.5 s of CPU, over the gallery's budget.
+  wood holds or a router cuts: the model opens in 2.17 s (7.21 s of CPU) at 0.4.0. In a trial at 1e-4 mm
+  when the example was built (2026-11-07, a 3DCraft before 0.1.0) it took 3.67 s and 13.5 s of CPU, over the
+  gallery's budget; that tolerance was not timed again since.
 - **Jack check.** The flange check measures the bore's height above the flat back and takes the
   roundovers' radii and the rim height from the design: a `distance` from the bore to the two roundover
   faces proves the same directly but cost about 1.8 s of load time here.

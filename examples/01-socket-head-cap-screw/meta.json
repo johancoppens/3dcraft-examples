@@ -50,7 +50,7 @@
       "path": "exports/socket-head-cap-screw.step"
     }
   ],
-  "budget_exception": "A modelled ISO thread is what makes the screw look real and costs most of its load time: 5.5 s at M8 x 30 on an idle machine, 14.5 s on one core (as on the web), 6.4 s and 5.7 s for the longest screws threaded to the head (M8 x 35, M3 x 20); a cosmetic thread costs 0.1 s but draws a smooth shank (F-004).",
+  "budget_exception": "A modelled ISO thread is what makes the screw look real and costs most of its load time: 5.5 s at M8 x 30, 14.5 s on one core (as on the web), 6.3 s and 5.7 s for the longest screws threaded to the head (M8 x 35, M3 x 20); a cosmetic thread costs 0.1 s but draws a smooth shank (F-004). Each time is the least of two openings on a quiet machine at 0.4.0.",
   "prompt_test": {
     "date": "2026-11-06",
     "model": "Claude Sonnet 5.5, medium effort, through craft3d-cli",
