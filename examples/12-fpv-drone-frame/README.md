@@ -203,8 +203,8 @@ a bigger root and a slower motor. So the range is the 5-inch class, 5 to 5.3 inc
   shafts.
 
 `craft3d-cli check-range` passes all 18 checks at 13 points: the defaults, the four corners of the range
-and eight random points. The model opens in 2.42 s with 8.49 s of CPU time (the better of two runs),
-within the complex tier's 4 s and 12 s; it has 242 steps.
+and eight random points. The model opens in 2.42 s with 8.49 s of CPU time, and in 5.83 s on one core
+(each the better of two runs), within the complex tier's budgets; it has 242 steps.
 
 ## Files
 

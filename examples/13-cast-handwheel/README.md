@@ -41,8 +41,9 @@ the weights the makers publish.
   fillets. `body.material` gives
   the casting grey cast iron's density, `material.preset` the handle steel.
 - **A tolerance for the load budget.** `document.setTolerance` sets 0.00005 mm: at the default
-  0.000001 mm the model opened in 1.6 s with 7.4 s of CPU time, over the 6 s budget (measured side by side
-  on a busy machine); at 0.00005 mm it opens in 0.98 s with 4.52 s (`meta.json`), 25 % under it; at
+  0.000001 mm the model opened in 1.6 s with 7.4 s of CPU time, over the 6 s of CPU time the gallery then
+  allowed (measured side by side on a busy machine); at 0.00005 mm it opens in 0.98 s with 4.52 s, 25 %
+  under it, and in 2.08 s on one core, the time the gallery's budget now holds (`meta.json`); at
   0.0001 mm the root fillets at the rim are refused ([F-107](../../3DCRAFT-FEEDBACK.md#f-107)).
 - **Checks.** `extent`, `boxMax`, `distance` and `count` against the standards, `sectionArea` against a closed
   form, `measure.draft` for the draft, `variable.measure` for the masses (below).
